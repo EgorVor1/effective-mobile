@@ -1,0 +1,164 @@
+openapi: 3.0.0              
+security:
+  - bearerAuth: [] 
+info:
+  title: Shop               
+  version: 0.0.1             
+  description: API тестового задания
+servers:
+  - url: https://shop.com/
+
+paths:
+
+  /catalog:
+    get:
+      summary: Получить каталог тваров
+      operationId: getCatalog
+      tags:
+        - Catalog
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            aplication/json:
+              schema:
+                $ref: '#/components/schemas/products'
+        '400':
+          description: Некорректный запрос
+          content:
+            aplication/json:
+              schema:
+                $ref: '#/components/schemas/error'
+        '500':
+          description: Ошибка сервера
+          content:
+            aplication/json:
+              schema:
+                $ref: '#/components/schemas/error'
+  
+  /product/{product-id}:
+    get:
+      summary: Получить информацию о товаре
+      operationId: getProduct
+      parameters:
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: string
+      tags:
+        - Product
+      responses:
+        '200':
+          description: Успешный ответ
+          content:
+            aplication/json:
+              schema:
+                $ref: '#/components/schemas/product'
+        '400':
+          description: Некорректный запрос
+          content:
+            aplication/json:
+              schema:
+                $ref: '#/components/schemas/error'
+        '500':
+          description: Ошибка сервера
+          content:
+            aplication/json:
+              schema:
+                $ref: '#/components/schemas/error'
+  
+  /product/{product-id}/add-cart:
+    post:
+      tags:
+        - Product
+      summary: Добавить товар в корзину
+      operationId: addToCart
+      parameters:
+        - name: userId
+          in: header
+          required: true
+          schema:
+            type: integer
+          description: ID пользователя
+        - name: productId
+          in: path
+          required: true
+          schema:
+            type: integer
+          description: ID продукта
+        - name: quantity
+          in: header
+          required: true
+          schema:
+            type: integer
+          description: Количество товара
+      responses:
+        '201':
+          description: Добавленно в корзину
+          content:
+            aplication/json:
+              schema:
+                $ref: '#/components/schemas/product'
+        '401':
+          description: Требуется авторизация
+          content:
+            aplication/json:
+              schema:
+                $ref: '#/components/schemas/error'
+        '500':
+          description: Ошибка сервера
+          content:
+            aplication/json:
+              schema:
+                $ref: '#/components/schemas/error'
+
+
+components:
+  schemas:
+    error:
+      type: object
+      properties:
+        code:
+          type: integer
+          example: 400
+        message:
+          type: string
+          example: error
+      required:
+        - message
+        - code
+    product:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 1
+        name:
+          type: string
+          example: "Martin Rose Казаки"
+        price:
+          type: number
+          format: float
+          example: 429.99
+        description:
+          type: string
+          example: "Брендовая обувь 2025"
+        size:
+          type: string
+          example: "RU-42"
+      required:
+        - id
+        - name
+        - price
+        - size
+    products:
+      type: array
+      maxItems: 200
+      items: 
+        $ref: '#/components/schemas/product'
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
