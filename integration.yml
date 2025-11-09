@@ -1,18 +1,19 @@
-openapi: 3.0.0              
-security:
-  - bearerAuth: [] 
+openapi: 3.0.0
 info:
-  title: Shop               
-  version: 0.0.1             
+  title: Shop
+  version: 0.0.1
   description: API тестового задания
 servers:
   - url: https://shop.com/
+
+security:
+  - bearerAuth: []
 
 paths:
 
   /catalog:
     get:
-      summary: Получить каталог тваров
+      summary: Получить каталог товаров
       operationId: getCatalog
       tags:
         - Catalog
@@ -20,23 +21,23 @@ paths:
         '200':
           description: Успешный ответ
           content:
-            aplication/json:
+            application/json:
               schema:
                 $ref: '#/components/schemas/products'
         '400':
           description: Некорректный запрос
           content:
-            aplication/json:
+            application/json:
               schema:
                 $ref: '#/components/schemas/error'
         '500':
           description: Ошибка сервера
           content:
-            aplication/json:
+            application/json:
               schema:
                 $ref: '#/components/schemas/error'
-  
-  /product/{product-id}:
+
+  /product/{productId}:
     get:
       summary: Получить информацию о товаре
       operationId: getProduct
@@ -45,30 +46,31 @@ paths:
           in: path
           required: true
           schema:
-            type: string
+            type: integer
+          description: ID продукта
       tags:
         - Product
       responses:
         '200':
           description: Успешный ответ
           content:
-            aplication/json:
+            application/json:
               schema:
                 $ref: '#/components/schemas/product'
         '400':
           description: Некорректный запрос
           content:
-            aplication/json:
+            application/json:
               schema:
                 $ref: '#/components/schemas/error'
         '500':
           description: Ошибка сервера
           content:
-            aplication/json:
+            application/json:
               schema:
                 $ref: '#/components/schemas/error'
-  
-  /product/{product-id}/add-cart:
+
+  /product/{productId}/add-cart:
     post:
       tags:
         - Product
@@ -95,24 +97,23 @@ paths:
           description: Количество товара
       responses:
         '201':
-          description: Добавленно в корзину
+          description: Добавлено в корзину
           content:
-            aplication/json:
+            application/json:
               schema:
                 $ref: '#/components/schemas/product'
         '401':
           description: Требуется авторизация
           content:
-            aplication/json:
+            application/json:
               schema:
                 $ref: '#/components/schemas/error'
         '500':
           description: Ошибка сервера
           content:
-            aplication/json:
+            application/json:
               schema:
                 $ref: '#/components/schemas/error'
-
 
 components:
   schemas:
@@ -124,10 +125,11 @@ components:
           example: 400
         message:
           type: string
-          example: error
+          example: "error"
       required:
         - message
         - code
+
     product:
       type: object
       properties:
@@ -152,11 +154,13 @@ components:
         - name
         - price
         - size
+
     products:
       type: array
       maxItems: 200
-      items: 
+      items:
         $ref: '#/components/schemas/product'
+
   securitySchemes:
     bearerAuth:
       type: http
